@@ -63,6 +63,11 @@ object Notificador {
             .setSmallIcon(R.drawable.ic_notificacion)
             .setContentTitle(aviso.titulo)
             .setContentText(aviso.texto)
+            // [Fase 2] Al expandir la notificacion se ve el texto completo con su detalle
+            .setStyle(
+                NotificationCompat.BigTextStyle()
+                    .bigText("${aviso.texto}\n\nOrigen: ${aviso.origen.texto} · Registrado a las ${aviso.hora}")
+            )
             .setPriority(if (urgente) NotificationCompat.PRIORITY_HIGH else NotificationCompat.PRIORITY_DEFAULT)
             .setContentIntent(pendiente)
             .setAutoCancel(true) // al tocarla, la notificacion se quita
