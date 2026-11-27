@@ -1,9 +1,12 @@
 package com.ingamarin.avisoscampus.notificacion
 
+import android.Manifest
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
+import android.content.pm.PackageManager
 import android.os.Build
+import androidx.core.content.ContextCompat
 import com.ingamarin.avisoscampus.model.Aviso
 
 /** [G] Todo lo que toca el sistema de notificaciones vive aqui (no en el ViewModel). */
@@ -21,7 +24,13 @@ object Notificador {
         }
     }
 
-    // TODO Paso 2: fun tienePermiso(context: Context): Boolean
+    /** Antes de Android 13 no se pide permiso: siempre true. Desde Android 13 se revisa POST_NOTIFICATIONS. */
+    fun tienePermiso(context: Context): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return true
+        return ContextCompat.checkSelfPermission(
+            context, Manifest.permission.POST_NOTIFICATIONS
+        ) == PackageManager.PERMISSION_GRANTED
+    }
 
     fun mostrar(context: Context, aviso: Aviso): Boolean {
         // TODO Paso 3.1: si no tienePermiso(context) -> return false

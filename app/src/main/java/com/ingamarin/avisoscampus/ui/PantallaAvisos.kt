@@ -1,5 +1,21 @@
 package com.ingamarin.avisoscampus.ui
 
+import android.Manifest
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.Row
+import androidx.compose.material3.Button
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
+import com.ingamarin.avisoscampus.model.PermisoUi
+import com.ingamarin.avisoscampus.ui.theme.GrisEstado
+import com.ingamarin.avisoscampus.ui.theme.RojoEstado
+import com.ingamarin.avisoscampus.ui.theme.VerdeEstado
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -25,6 +41,19 @@ import com.ingamarin.avisoscampus.viewmodel.AvisosViewModel
 @Composable
 fun PantallaAvisos(vm: AvisosViewModel, modifier: Modifier = Modifier) {
     val contexto = LocalContext.current
+    val permiso by vm.permiso.collectAsState()
+
+    // Paso 2: cuadro de permiso que dibuja Android. La respuesta va al ViewModel.
+    val lanzador = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { concedido ->
+        vm.permisoRespondido(concedido)
+    }
+
+    // Al iniciar: si el permiso ya estaba concedido, se avisa al ViewModel.
+    LaunchedEffect(Unit) {
+        if (Notificador.tienePermiso(contexto)) vm.permisoRespondido(true)
+    }
 
     // Ya viene hecho: el ViewModel emite un evento y la pantalla (que si tiene Context) notifica.
     LaunchedEffect(Unit) {
@@ -42,7 +71,19 @@ fun PantallaAvisos(vm: AvisosViewModel, modifier: Modifier = Modifier) {
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Tarjeta("Permiso de notificaciones") {
-            Text("TODO Paso 2: estado del permiso y botón Permitir notificaciones")
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Estado:")
+                EtiquetaPermiso(permiso)
+            }
+            Button(onClick = {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    lanzador.launch(Manifest.permission.POST_NOTIFICATIONS)
+                } else {
+                    vm.permisoRespondido(true) // antes de Android 13 no hay que pedirlo
+                }
+            }) {
+                Text("Permitir notificaciones")
+            }
         }
         Tarjeta("Avisos") {
             Text("TODO Paso 3: botón Mostrar aviso")
@@ -76,4 +117,22 @@ fun Tarjeta(titulo: String, contenido: @Composable ColumnScope.() -> Unit) {
             contenido()
         }
     }
+}
+
+/** Etiqueta de color: Sin pedir (gris), Permitido (verde) o Denegado (rojo). */
+@Composable
+fun EtiquetaPermiso(permiso: PermisoUi) {
+    val (texto, color) = when (permiso) {
+        PermisoUi.SinPedir -> "Sin pedir" to GrisEstado
+        PermisoUi.Concedido -> "Permitido" to VerdeEstado
+        PermisoUi.Denegado -> "Denegado" to RojoEstado
+    }
+    Text(
+        texto,
+        color = Color.White,
+        style = MaterialTheme.typography.labelLarge,
+        modifier = Modifier
+            .background(color, RoundedCornerShape(50))
+            .padding(horizontal = 12.dp, vertical = 4.dp)
+    )
 }
