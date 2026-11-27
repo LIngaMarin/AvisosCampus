@@ -6,6 +6,8 @@ import com.ingamarin.avisoscampus.data.AvisosRepository
 import com.ingamarin.avisoscampus.model.Aviso
 import com.ingamarin.avisoscampus.model.Origen
 import com.ingamarin.avisoscampus.model.PermisoUi
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -43,7 +45,33 @@ class AvisosViewModel(private val repo: AvisosRepository) : ViewModel() {
         }
     }
 
-    // TODO Paso 5: faltan, recordarEn(segundos) y cancelarRecordatorio()
+    // ---- Paso 5: recordatorio con cuenta regresiva (corrutina + Job, como en la Semana 14) ----
+    private var trabajo: Job? = null
+    private val _faltan = MutableStateFlow<Int?>(null)
+    /** Segundos que faltan, o null si no hay recordatorio activo. */
+    val faltan: StateFlow<Int?> = _faltan.asStateFlow()
+
+    fun recordarEn(segundos: Int = 10) {
+        if (trabajo?.isActive == true) return // ya hay uno corriendo
+        trabajo = viewModelScope.launch {
+            try {
+                for (s in segundos downTo 1) {
+                    _faltan.value = s
+                    delay(1000) // si se cancela, la corrutina se detiene aqui
+                }
+                val aviso = repo.registrar("Recordatorio", "Revisa tu laboratorio pendiente", Origen.RECORDATORIO)
+                _eventos.emit(aviso)
+            } finally {
+                _faltan.value = null // termine bien o cancelado
+            }
+        }
+    }
+
+    /** Cancela el Job: no se registra ni se emite ningun aviso. */
+    fun cancelarRecordatorio() {
+        trabajo?.cancel()
+    }
+
     // TODO Paso 6: escuchandoAvion, cambiarEscucha(valor) y alCambiarModoAvion(activo)
     // TODO Paso 8: fun noSePudoMostrar()
 }

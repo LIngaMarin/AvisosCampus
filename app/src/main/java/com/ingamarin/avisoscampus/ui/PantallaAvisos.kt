@@ -8,6 +8,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -42,6 +43,7 @@ import com.ingamarin.avisoscampus.viewmodel.AvisosViewModel
 fun PantallaAvisos(vm: AvisosViewModel, modifier: Modifier = Modifier) {
     val contexto = LocalContext.current
     val permiso by vm.permiso.collectAsState()
+    val faltan by vm.faltan.collectAsState()
 
     // Paso 2: cuadro de permiso que dibuja Android. La respuesta va al ViewModel.
     val lanzador = rememberLauncherForActivityResult(
@@ -91,7 +93,20 @@ fun PantallaAvisos(vm: AvisosViewModel, modifier: Modifier = Modifier) {
             }
         }
         Tarjeta("Recordatorio") {
-            Text("TODO Paso 5: Recordar en 10 s, Cancelar y Faltan N s")
+            val activo = faltan != null
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = { vm.recordarEn(10) }, enabled = !activo) {
+                    Text("Recordar en 10 s")
+                }
+                OutlinedButton(onClick = { vm.cancelarRecordatorio() }, enabled = activo) {
+                    Text("Cancelar")
+                }
+            }
+            Text(
+                if (activo) "Faltan $faltan s" else "Sin recordatorio activo",
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = if (activo) FontWeight.Bold else FontWeight.Normal
+            )
         }
         Tarjeta("Receptor de anuncios") {
             Text("TODO Paso 6: switch Escuchar el modo avión")
