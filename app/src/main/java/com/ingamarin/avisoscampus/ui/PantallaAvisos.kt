@@ -1,6 +1,8 @@
 package com.ingamarin.avisoscampus.ui
 
 import android.Manifest
+import android.content.Intent
+import android.content.IntentFilter
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -9,6 +11,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Switch
+import androidx.compose.runtime.DisposableEffect
+import androidx.core.content.ContextCompat
+import com.ingamarin.avisoscampus.receiver.ModoAvionReceiver
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -44,6 +50,24 @@ fun PantallaAvisos(vm: AvisosViewModel, modifier: Modifier = Modifier) {
     val contexto = LocalContext.current
     val permiso by vm.permiso.collectAsState()
     val faltan by vm.faltan.collectAsState()
+    val escuchando by vm.escuchandoAvion.collectAsState()
+
+    // Paso 6: el receptor se registra solo mientras el switch esta activo
+    // y SIEMPRE se quita en onDispose (al apagar el switch, rotar o salir).
+    DisposableEffect(escuchando) {
+        if (escuchando) {
+            val receptor = ModoAvionReceiver { activo -> vm.alCambiarModoAvion(activo) }
+            ContextCompat.registerReceiver(
+                contexto,
+                receptor,
+                IntentFilter(Intent.ACTION_AIRPLANE_MODE_CHANGED),
+                ContextCompat.RECEIVER_NOT_EXPORTED
+            )
+            onDispose { contexto.unregisterReceiver(receptor) }
+        } else {
+            onDispose { }
+        }
+    }
 
     // Paso 2: cuadro de permiso que dibuja Android. La respuesta va al ViewModel.
     val lanzador = rememberLauncherForActivityResult(
@@ -109,7 +133,18 @@ fun PantallaAvisos(vm: AvisosViewModel, modifier: Modifier = Modifier) {
             )
         }
         Tarjeta("Receptor de anuncios") {
-            Text("TODO Paso 6: switch Escuchar el modo avión")
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text("Escuchar el modo avión")
+                Switch(checked = escuchando, onCheckedChange = { vm.cambiarEscucha(it) })
+            }
+            Text(
+                "Activa o desactiva el modo avión desde el panel rápido para probar.",
+                style = MaterialTheme.typography.bodySmall
+            )
         }
         Tarjeta("Historial") {
             Text("TODO Paso 7: lista de avisos")

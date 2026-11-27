@@ -72,6 +72,22 @@ class AvisosViewModel(private val repo: AvisosRepository) : ViewModel() {
         trabajo?.cancel()
     }
 
-    // TODO Paso 6: escuchandoAvion, cambiarEscucha(valor) y alCambiarModoAvion(activo)
+    // ---- Paso 6: receptor del modo avion (el ViewModel NO conoce el BroadcastReceiver) ----
+    private val _escuchandoAvion = MutableStateFlow(false)
+    val escuchandoAvion: StateFlow<Boolean> = _escuchandoAvion.asStateFlow()
+
+    /** Switch "Escuchar el modo avion". */
+    fun cambiarEscucha(valor: Boolean) {
+        _escuchandoAvion.value = valor
+    }
+
+    /** La pantalla lo llama cuando el receptor recibe el anuncio. */
+    fun alCambiarModoAvion(activo: Boolean) {
+        viewModelScope.launch {
+            val aviso = repo.registrar("Modo avión", if (activo) "Activado" else "Desactivado", Origen.MODO_AVION)
+            _eventos.emit(aviso)
+        }
+    }
+
     // TODO Paso 8: fun noSePudoMostrar()
 }
