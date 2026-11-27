@@ -93,6 +93,22 @@ class AvisosViewModel(private val repo: AvisosRepository) : ViewModel() {
         }
     }
 
+    // ---- [Fase 2] Receptor del cargador, con su propio switch ----
+    private val _escuchandoCargador = MutableStateFlow(false)
+    val escuchandoCargador: StateFlow<Boolean> = _escuchandoCargador.asStateFlow()
+
+    fun cambiarEscuchaCargador(valor: Boolean) {
+        _escuchandoCargador.value = valor
+    }
+
+    /** La pantalla lo llama cuando el receptor recibe POWER_CONNECTED o POWER_DISCONNECTED. */
+    fun alCambiarCargador(conectado: Boolean) {
+        viewModelScope.launch {
+            val aviso = repo.registrar("Cargador", if (conectado) "Conectado" else "Desconectado", Origen.CARGADOR)
+            _eventos.emit(EventoAviso(aviso))
+        }
+    }
+
     /** Paso 8: la pantalla avisa que no pudo mostrar la notificacion (permiso denegado). */
     fun noSePudoMostrar() {
         _mensaje.value = "Sin permiso: el aviso se guardó en el historial, pero no se mostró"

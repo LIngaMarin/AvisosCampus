@@ -4,7 +4,8 @@ package com.ingamarin.avisoscampus.model
 enum class Origen(val texto: String) {
     BOTON("Botón"),
     RECORDATORIO("Recordatorio"),
-    MODO_AVION("Modo avión")
+    MODO_AVION("Modo avión"),
+    CARGADOR("Cargador") // [Fase 2]
 }
 
 /** [E] Un aviso del historial (y de la notificacion). */

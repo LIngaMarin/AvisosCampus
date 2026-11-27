@@ -21,6 +21,7 @@ import com.ingamarin.avisoscampus.model.Origen
 import com.ingamarin.avisoscampus.ui.theme.Azul
 import com.ingamarin.avisoscampus.ui.theme.Morado
 import com.ingamarin.avisoscampus.ui.theme.Naranja
+import com.ingamarin.avisoscampus.ui.theme.VerdeEstado
 
 /**
  * Tarjeta Historial: los 20 avisos mas recientes (el Repository ya los guarda con lo mas reciente arriba).
@@ -64,6 +65,7 @@ private fun EtiquetaOrigen(origen: Origen) {
         Origen.BOTON -> Azul
         Origen.RECORDATORIO -> Naranja
         Origen.MODO_AVION -> Morado
+        Origen.CARGADOR -> VerdeEstado
     }
     Text(
         origen.texto,
