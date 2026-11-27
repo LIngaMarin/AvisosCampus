@@ -51,6 +51,7 @@ fun PantallaAvisos(vm: AvisosViewModel, modifier: Modifier = Modifier) {
     val permiso by vm.permiso.collectAsState()
     val faltan by vm.faltan.collectAsState()
     val escuchando by vm.escuchandoAvion.collectAsState()
+    val avisos by vm.avisos.collectAsState()
 
     // Paso 6: el receptor se registra solo mientras el switch esta activo
     // y SIEMPRE se quita en onDispose (al apagar el switch, rotar o salir).
@@ -146,9 +147,7 @@ fun PantallaAvisos(vm: AvisosViewModel, modifier: Modifier = Modifier) {
                 style = MaterialTheme.typography.bodySmall
             )
         }
-        Tarjeta("Historial") {
-            Text("TODO Paso 7: lista de avisos")
-        }
+        HistorialAvisos(avisos)
     }
 }
 
