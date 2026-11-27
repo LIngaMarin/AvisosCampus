@@ -1,14 +1,24 @@
 package com.ingamarin.avisoscampus.notificacion
 
+import android.app.NotificationChannel
+import android.app.NotificationManager
 import android.content.Context
+import android.os.Build
 import com.ingamarin.avisoscampus.model.Aviso
 
 /** [G] Todo lo que toca el sistema de notificaciones vive aqui (no en el ViewModel). */
 object Notificador {
     const val CANAL = "avisos"
 
+    /** Crea el canal "Avisos" (Android 8+). Si ya existe, Android no lo duplica. */
     fun crearCanal(context: Context) {
-        // TODO Paso 1: si SDK_INT >= O, crear NotificationChannel y registrarlo
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val canal = NotificationChannel(CANAL, "Avisos", NotificationManager.IMPORTANCE_DEFAULT).apply {
+                description = "Avisos de tareas, recordatorios y del modo avión"
+            }
+            val manager = context.getSystemService(NotificationManager::class.java)
+            manager.createNotificationChannel(canal)
+        }
     }
 
     // TODO Paso 2: fun tienePermiso(context: Context): Boolean
