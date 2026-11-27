@@ -16,6 +16,9 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
+/** [Fase 2] Evento para la pantalla: el aviso y si debe ir por el canal Urgentes. */
+data class EventoAviso(val aviso: Aviso, val urgente: Boolean = false)
+
 /** [G] Lo completas en los pasos 2 a 8. Prohibido: Context, NotificationManager y BroadcastReceiver. */
 class AvisosViewModel(private val repo: AvisosRepository) : ViewModel() {
 
@@ -23,8 +26,8 @@ class AvisosViewModel(private val repo: AvisosRepository) : ViewModel() {
 
     // Evento de una sola vez: "muestra esta notificacion".
     // El ViewModel NO tiene Context: lo recibe la pantalla.
-    private val _eventos = MutableSharedFlow<Aviso>()
-    val eventos: SharedFlow<Aviso> = _eventos.asSharedFlow()
+    private val _eventos = MutableSharedFlow<EventoAviso>()
+    val eventos: SharedFlow<EventoAviso> = _eventos.asSharedFlow()
 
     private val _permiso = MutableStateFlow<PermisoUi>(PermisoUi.SinPedir)
     val permiso: StateFlow<PermisoUi> = _permiso.asStateFlow()
@@ -42,7 +45,7 @@ class AvisosViewModel(private val repo: AvisosRepository) : ViewModel() {
     fun avisarAhora() {
         viewModelScope.launch {
             val aviso = repo.registrar("Tarea lista", "Tu entrega fue registrada", Origen.BOTON)
-            _eventos.emit(aviso)
+            _eventos.emit(EventoAviso(aviso))
         }
     }
 
@@ -61,7 +64,7 @@ class AvisosViewModel(private val repo: AvisosRepository) : ViewModel() {
                     delay(1000) // si se cancela, la corrutina se detiene aqui
                 }
                 val aviso = repo.registrar("Recordatorio", "Revisa tu laboratorio pendiente", Origen.RECORDATORIO)
-                _eventos.emit(aviso)
+                _eventos.emit(EventoAviso(aviso, urgente = true)) // [Fase 2] el recordatorio va por Urgentes
             } finally {
                 _faltan.value = null // termine bien o cancelado
             }
@@ -86,7 +89,7 @@ class AvisosViewModel(private val repo: AvisosRepository) : ViewModel() {
     fun alCambiarModoAvion(activo: Boolean) {
         viewModelScope.launch {
             val aviso = repo.registrar("Modo avión", if (activo) "Activado" else "Desactivado", Origen.MODO_AVION)
-            _eventos.emit(aviso)
+            _eventos.emit(EventoAviso(aviso))
         }
     }
 

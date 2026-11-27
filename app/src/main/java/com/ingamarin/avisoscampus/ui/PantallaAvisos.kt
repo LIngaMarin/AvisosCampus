@@ -86,8 +86,8 @@ fun PantallaAvisos(vm: AvisosViewModel, modifier: Modifier = Modifier) {
 
     // Ya viene hecho: el ViewModel emite un evento y la pantalla (que si tiene Context) notifica.
     LaunchedEffect(Unit) {
-        vm.eventos.collect { aviso ->
-            val mostrado = Notificador.mostrar(contexto, aviso)
+        vm.eventos.collect { evento ->
+            val mostrado = Notificador.mostrar(contexto, evento.aviso, evento.urgente)
             if (!mostrado) vm.noSePudoMostrar() // Paso 8: sin permiso, la app no se cae
         }
     }

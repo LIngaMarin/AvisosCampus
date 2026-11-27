@@ -19,15 +19,21 @@ import com.ingamarin.avisoscampus.model.Aviso
 /** [G] Todo lo que toca el sistema de notificaciones vive aqui (no en el ViewModel). */
 object Notificador {
     const val CANAL = "avisos"
+    /** [Fase 2] Canal de importancia alta: la notificacion aparece emergente (heads-up). */
+    const val CANAL_URGENTE = "urgentes"
 
     /** Crea el canal "Avisos" (Android 8+). Si ya existe, Android no lo duplica. */
     fun crearCanal(context: Context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val canal = NotificationChannel(CANAL, "Avisos", NotificationManager.IMPORTANCE_DEFAULT).apply {
-                description = "Avisos de tareas, recordatorios y del modo avión"
+                description = "Avisos de tareas y del modo avión"
+            }
+            // [Fase 2] Segundo canal: IMPORTANCE_HIGH hace que la notificacion salga emergente
+            val urgente = NotificationChannel(CANAL_URGENTE, "Urgentes", NotificationManager.IMPORTANCE_HIGH).apply {
+                description = "Recordatorios que no puedes dejar pasar"
             }
             val manager = context.getSystemService(NotificationManager::class.java)
-            manager.createNotificationChannel(canal)
+            manager.createNotificationChannels(listOf(canal, urgente))
         }
     }
 
@@ -44,18 +50,20 @@ object Notificador {
      * El permiso ya se revisa al inicio, por eso se suprime la advertencia de notify.
      */
     @SuppressLint("MissingPermission")
-    fun mostrar(context: Context, aviso: Aviso): Boolean {
+    fun mostrar(context: Context, aviso: Aviso, urgente: Boolean = false): Boolean {
         if (!tienePermiso(context)) return false
 
         // Al tocar la notificacion se abre MainActivity. FLAG_IMMUTABLE: nadie puede modificar este Intent.
         val intent = Intent(context, MainActivity::class.java)
         val pendiente = PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_IMMUTABLE)
 
-        val notificacion = NotificationCompat.Builder(context, CANAL)
+        // [Fase 2] El ViewModel decide si es urgente; aqui solo se elige el canal
+        val canal = if (urgente) CANAL_URGENTE else CANAL
+        val notificacion = NotificationCompat.Builder(context, canal)
             .setSmallIcon(R.drawable.ic_notificacion)
             .setContentTitle(aviso.titulo)
             .setContentText(aviso.texto)
-            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setPriority(if (urgente) NotificationCompat.PRIORITY_HIGH else NotificationCompat.PRIORITY_DEFAULT)
             .setContentIntent(pendiente)
             .setAutoCancel(true) // al tocarla, la notificacion se quita
             .build()
