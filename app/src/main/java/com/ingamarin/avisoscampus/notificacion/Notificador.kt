@@ -1,12 +1,16 @@
 package com.ingamarin.avisoscampus.notificacion
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import com.ingamarin.avisoscampus.R
 import com.ingamarin.avisoscampus.model.Aviso
 
 /** [G] Todo lo que toca el sistema de notificaciones vive aqui (no en el ViewModel). */
@@ -32,10 +36,24 @@ object Notificador {
         ) == PackageManager.PERMISSION_GRANTED
     }
 
+    /**
+     * Muestra el aviso como notificacion. Devuelve false (sin lanzar error) si no hay permiso.
+     * El permiso ya se revisa al inicio, por eso se suprime la advertencia de notify.
+     */
+    @SuppressLint("MissingPermission")
     fun mostrar(context: Context, aviso: Aviso): Boolean {
-        // TODO Paso 3.1: si no tienePermiso(context) -> return false
-        // TODO Paso 3.2: construir la notificacion con NotificationCompat.Builder
-        // TODO Paso 3.3: NotificationManagerCompat.from(context).notify(aviso.id, ...)
+        if (!tienePermiso(context)) return false
+
+        val notificacion = NotificationCompat.Builder(context, CANAL)
+            .setSmallIcon(R.drawable.ic_notificacion)
+            .setContentTitle(aviso.titulo)
+            .setContentText(aviso.texto)
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setAutoCancel(true)
+            .build()
+
+        // Cada aviso usa su propio id: dos avisos = dos notificaciones distintas
+        NotificationManagerCompat.from(context).notify(aviso.id, notificacion)
         return true
     }
 }

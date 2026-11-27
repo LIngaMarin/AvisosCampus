@@ -86,7 +86,9 @@ fun PantallaAvisos(vm: AvisosViewModel, modifier: Modifier = Modifier) {
             }
         }
         Tarjeta("Avisos") {
-            Text("TODO Paso 3: botón Mostrar aviso")
+            Button(onClick = { vm.avisarAhora() }) {
+                Text("Mostrar aviso")
+            }
         }
         Tarjeta("Recordatorio") {
             Text("TODO Paso 5: Recordar en 10 s, Cancelar y Faltan N s")

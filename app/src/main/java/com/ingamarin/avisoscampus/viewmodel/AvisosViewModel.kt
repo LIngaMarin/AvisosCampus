@@ -1,8 +1,10 @@
 package com.ingamarin.avisoscampus.viewmodel
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.ingamarin.avisoscampus.data.AvisosRepository
 import com.ingamarin.avisoscampus.model.Aviso
+import com.ingamarin.avisoscampus.model.Origen
 import com.ingamarin.avisoscampus.model.PermisoUi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -10,6 +12,7 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 
 /** [G] Lo completas en los pasos 2 a 8. Prohibido: Context, NotificationManager y BroadcastReceiver. */
 class AvisosViewModel(private val repo: AvisosRepository) : ViewModel() {
@@ -32,7 +35,14 @@ class AvisosViewModel(private val repo: AvisosRepository) : ViewModel() {
         _permiso.value = if (concedido) PermisoUi.Concedido else PermisoUi.Denegado
     }
 
-    // TODO Paso 3: fun avisarAhora()
+    /** Boton "Mostrar aviso": se anota en el historial y se pide a la pantalla que lo notifique. */
+    fun avisarAhora() {
+        viewModelScope.launch {
+            val aviso = repo.registrar("Tarea lista", "Tu entrega fue registrada", Origen.BOTON)
+            _eventos.emit(aviso)
+        }
+    }
+
     // TODO Paso 5: faltan, recordarEn(segundos) y cancelarRecordatorio()
     // TODO Paso 6: escuchandoAvion, cambiarEscucha(valor) y alCambiarModoAvion(activo)
     // TODO Paso 8: fun noSePudoMostrar()
