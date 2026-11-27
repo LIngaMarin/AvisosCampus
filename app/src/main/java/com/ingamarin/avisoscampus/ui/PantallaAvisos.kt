@@ -3,6 +3,7 @@ package com.ingamarin.avisoscampus.ui
 import android.Manifest
 import android.content.Intent
 import android.content.IntentFilter
+import android.provider.Settings
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -52,6 +53,7 @@ fun PantallaAvisos(vm: AvisosViewModel, modifier: Modifier = Modifier) {
     val faltan by vm.faltan.collectAsState()
     val escuchando by vm.escuchandoAvion.collectAsState()
     val avisos by vm.avisos.collectAsState()
+    val mensaje by vm.mensaje.collectAsState()
 
     // Paso 6: el receptor se registra solo mientras el switch esta activo
     // y SIEMPRE se quita en onDispose (al apagar el switch, rotar o salir).
@@ -86,7 +88,7 @@ fun PantallaAvisos(vm: AvisosViewModel, modifier: Modifier = Modifier) {
     LaunchedEffect(Unit) {
         vm.eventos.collect { aviso ->
             val mostrado = Notificador.mostrar(contexto, aviso)
-            // TODO Paso 8: si no se mostro, avisar al ViewModel
+            if (!mostrado) vm.noSePudoMostrar() // Paso 8: sin permiso, la app no se cae
         }
     }
 
@@ -110,6 +112,28 @@ fun PantallaAvisos(vm: AvisosViewModel, modifier: Modifier = Modifier) {
                 }
             }) {
                 Text("Permitir notificaciones")
+            }
+
+            // Paso 8: recuadro de error y acceso a los ajustes de notificaciones de la app
+            mensaje?.let { texto ->
+                Text(
+                    texto,
+                    color = MaterialTheme.colorScheme.onErrorContainer,
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(MaterialTheme.colorScheme.errorContainer, RoundedCornerShape(10.dp))
+                        .padding(12.dp)
+                )
+            }
+            if (permiso == PermisoUi.Denegado || mensaje != null) {
+                OutlinedButton(onClick = {
+                    val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                        .putExtra(Settings.EXTRA_APP_PACKAGE, contexto.packageName)
+                    contexto.startActivity(intent)
+                }) {
+                    Text("Abrir ajustes")
+                }
             }
         }
         Tarjeta("Avisos") {

@@ -35,6 +35,7 @@ class AvisosViewModel(private val repo: AvisosRepository) : ViewModel() {
     /** La pantalla avisa la respuesta del usuario (o que ya estaba concedido). */
     fun permisoRespondido(concedido: Boolean) {
         _permiso.value = if (concedido) PermisoUi.Concedido else PermisoUi.Denegado
+        if (concedido) _mensaje.value = null // Paso 8: con permiso, el mensaje de error se quita solo
     }
 
     /** Boton "Mostrar aviso": se anota en el historial y se pide a la pantalla que lo notifique. */
@@ -89,5 +90,8 @@ class AvisosViewModel(private val repo: AvisosRepository) : ViewModel() {
         }
     }
 
-    // TODO Paso 8: fun noSePudoMostrar()
+    /** Paso 8: la pantalla avisa que no pudo mostrar la notificacion (permiso denegado). */
+    fun noSePudoMostrar() {
+        _mensaje.value = "Sin permiso: el aviso se guardó en el historial, pero no se mostró"
+    }
 }
